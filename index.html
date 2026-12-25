@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101b2b">
+<script src="https://developer.eitaa.com/eitaa-web-app.js"></script>
+<title>شهر من | بازی شبیه‌سازی</title>
+<style>
+:root{--bg:#101b2b;--panel:#19283a;--panel2:#22364b;--gold:#ffd166;--mint:#65e6b5;--text:#f4f7fb;--muted:#a9bacb;--danger:#ff7777}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+#app{height:100dvh;display:flex;flex-direction:column;max-width:760px;margin:auto;background:linear-gradient(160deg,#142337,#0d1725)}
+header{padding:10px 12px 8px;background:linear-gradient(110deg,#203b54,#17283d);box-shadow:0 4px 18px #0005;z-index:2}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:8px}.brand{font-weight:900;font-size:18px;letter-spacing:-.5px}.brand small{display:block;font-size:10px;color:var(--muted);font-weight:400;margin-top:3px}
+.stats{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.stat{background:#0d1a29bd;border:1px solid #ffffff14;border-radius:12px;padding:6px 9px;font-size:12px;white-space:nowrap}.stat b{color:var(--gold);margin-right:3px}
+.progress{height:5px;background:#ffffff18;border-radius:9px;margin-top:9px;overflow:hidden}.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#5de2ae,#ffd166);transition:width .3s}
+main{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
+#worldWrap{position:relative;flex:1;min-height:0;background:linear-gradient(#87c9c2 0%,#a5d9c2 48%,#79b98f 100%);overflow:hidden}
+#world{display:block;width:100%;height:100%;touch-action:none}
+.hint{position:absolute;top:10px;right:10px;left:10px;text-align:center;pointer-events:none;font-size:11px;color:#173044;background:#f4fff0d9;border-radius:20px;padding:7px 10px;box-shadow:0 3px 12px #17304425}
+#toast{position:absolute;bottom:12px;left:50%;transform:translateX(-50%) translateY(20px);opacity:0;background:#102033ed;border:1px solid #ffffff25;padding:10px 15px;border-radius:20px;font-size:12px;white-space:nowrap;transition:.25s;pointer-events:none;z-index:4}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toolbar{padding:9px 10px calc(9px + env(safe-area-inset-bottom));background:#142337;border-top:1px solid #ffffff14;z-index:3}
+.tools{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}.tool{background:var(--panel2);border:1px solid #ffffff12;border-radius:13px;padding:8px 3px 7px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;transition:.15s}.tool:active{transform:scale(.96)}.tool.active{outline:2px solid var(--gold);background:#35475a}.tool .emoji{font-size:22px}.tool .name{font-size:10px}.tool .cost{font-size:9px;color:var(--gold)}
+.actions{display:flex;gap:7px;margin-top:8px}.action{flex:1;border-radius:11px;padding:9px 5px;font-size:11px;background:#24394e}.action.primary{background:linear-gradient(120deg,#1c9c78,#37c89c);font-weight:bold}.action:disabled{opacity:.4}
+.overlay{position:absolute;inset:0;background:#07111ddd;display:none;align-items:center;justify-content:center;padding:18px;z-index:8}.overlay.open{display:flex}.modal{width:min(100%,420px);max-height:90%;overflow:auto;background:#1a2b40;border:1px solid #ffffff20;border-radius:20px;padding:18px;box-shadow:0 20px 60px #0008}.modal h2{margin:0 0 7px;font-size:20px}.modal p{color:var(--muted);font-size:12px;line-height:1.8}.modalgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.card{background:#263c53;border:1px solid #ffffff12;border-radius:13px;padding:12px;text-align:right}.card strong{display:block;font-size:13px;margin-bottom:5px}.card span{font-size:11px;color:var(--muted)}.modal button{border-radius:11px;padding:10px 14px;background:#2d4962;margin-top:12px}.modal button.green{background:#169b76}.close{float:left;background:#ffffff15!important;margin:0!important;padding:5px 10px!important}
+#start{position:absolute;inset:0;z-index:10;background:radial-gradient(ellipse at 50% 35%,#315b69,#12243a 65%,#0c1727);display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}
+.startbox{width:min(100%,400px)}.logo{font-size:62px;filter:drop-shadow(0 10px 14px #0005)}.startbox h1{font-size:32px;margin:8px 0;color:#fff}.startbox p{font-size:13px;color:#b9d1d7;line-height:1.9}.startbtn{width:100%;padding:15px;border-radius:15px;background:linear-gradient(120deg,#21a77e,#59d5a5);font-weight:900;font-size:17px;margin-top:15px;box-shadow:0 8px 25px #1b9b7955}.startnote{font-size:10px!important;color:#91a8bb!important}
+@media(min-width:600px){.toolbar{padding-left:18px;padding-right:18px}.tool .name{font-size:11px}.stat{font-size:13px}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+ <div class="topline">
+  <div class="brand">🏙️ شهر من <small>یک شهر کوچک، یک رؤیای بزرگ</small></div>
+  <div class="stats">
+   <div class="stat" id="eitaaStatus">🌐 حالت مستقل</div>
+   <div class="stat">🪙 <b id="coins">500</b></div>
+   <div class="stat">👥 <b id="pop">0</b></div>
+   <div class="stat">⭐ <b id="level">1</b></div>
+  </div>
+ </div>
+ <div class="progress"><span id="xpbar"></span></div>
+</header>
+<main>
+ <div id="worldWrap">
+  <canvas id="world"></canvas>
+  <div class="hint" id="hint">یک ساختمان از پایین انتخاب کن و روی زمین بزن</div>
+  <div id="toast"></div>
+ </div>
+ <div class="toolbar">
+  <div class="tools" id="tools">
+   <button class="tool active" data-type="house"><span class="emoji">🏠</span><span class="name">خانه</span><span class="cost">۱۲۰ 🪙</span></button>
+   <button class="tool" data-type="shop"><span class="emoji">🏪</span><span class="name">مغازه</span><span class="cost">۱۸۰ 🪙</span></button>
+   <button class="tool" data-type="farm"><span class="emoji">🌾</span><span class="name">مزرعه</span><span class="cost">۱۵۰ 🪙</span></button>
+   <button class="tool" data-type="park"><span class="emoji">🌳</span><span class="name">پارک</span><span class="cost">۱۰۰ 🪙</span></button>
+   <button class="tool" data-type="factory"><span class="emoji">🏭</span><span class="name">کارگاه</span><span class="cost">۳۰۰ 🪙</span></button>
+  </div>
+  <div class="actions">
+   <button class="action primary" id="collect">💰 دریافت درآمد</button>
+   <button class="action" id="tasks">📋 مأموریت‌ها</button>
+   <button class="action" id="save">💾 ذخیره</button>
+   <button class="action" id="reset">↻</button>
+  </div>
+ </div>
+ <div class="overlay" id="panel"><div class="modal"><button class="close" id="close">✕</button><div id="panelContent"></div></div></div>
+ <div id="start"><div class="startbox"><div class="logo">🏙️</div><h1>شهر من</h1><p>از یک زمین خالی شروع کن، خانه بساز، مردم را به شهر دعوت کن و کسب‌وکار خودت را گسترش بده.</p><button class="startbtn" id="play">شروع ساخت شهر</button><p class="startnote">بازی آفلاین است؛ هنگام اجرا داخل ایتا، SDK ایتا نیز فعال می‌شود. پیشرفت فعلاً روی همین دستگاه ذخیره می‌شود.</p></div></div>
+</main>
+</div>
+<script>
+(()=> {
+const eitaa = window.Eitaa && window.Eitaa.WebApp;
+if (eitaa) {
+  try {
+    eitaa.ready();
+    if (typeof eitaa.expand === 'function') eitaa.expand();
+    if (typeof eitaa.setHeaderColor === 'function') eitaa.setHeaderColor('#203b54');
+    if (typeof eitaa.setBackgroundColor === 'function') eitaa.setBackgroundColor('#101b2b');
+    const u = eitaa.initDataUnsafe && eitaa.initDataUnsafe.user;
+    const status = document.getElementById('eitaaStatus');
+    if (status) status.textContent = u ? ('👤 ' + (u.first_name || u.username || 'بازیکن ایتا')) : '🟢 داخل ایتا';
+  } catch (err) {
+    console.warn('Eitaa SDK initialization issue:', err);
+  }
+} else {
+  console.info('Eitaa SDK is unavailable: running in standalone browser mode.');
+}
+
+const canvas=document.getElementById('world'),ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id);
+const defs={
+ house:{name:'خانه',emoji:'🏠',cost:120,pop:5,inc:8,xp:12},
+ shop:{name:'مغازه',emoji:'🏪',cost:180,pop:1,inc:24,xp:18},
+ farm:{name:'مزرعه',emoji:'🌾',cost:150,pop:2,inc:18,xp:15},
+ park:{name:'پارک',emoji:'🌳',cost:100,pop:0,inc:4,xp:10},
+ factory:{name:'کارگاه',emoji:'🏭',cost:300,pop:3,inc:48,xp:30}
+};
+let state={coins:500,xp:0,level:1,buildings:[],selected:'house',lastCollect:Date.now(),started:false};
+const cols=8,rows=7;let W=0,H=0,cell=0,ox=0,oy=0;
+function load(){try{const s=JSON.parse(localStorage.getItem('shahre-man-save'));if(s&&Array.isArray(s.buildings)){state={...state,...s};}}catch(e){}}
+function save(){localStorage.setItem('shahre-man-save',JSON.stringify(state));toast('پیشرفت شهر ذخیره شد 💾');}
+function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;canvas.width=Math.round(W*d);canvas.height=Math.round(H*d);ctx.setTransform(d,0,0,d,0,0);cell=Math.min((W-28)/cols,(H-75)/rows);ox=(W-cols*cell)/2;oy=(H-rows*cell)/2+10;draw();}
+function rounded(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
+function draw(){
+ if(!W||!H)return;ctx.clearRect(0,0,W,H);
+ // soft clouds and distant hills
+ ctx.fillStyle='#8dc9b8';ctx.fillRect(0,0,W,H);
+ for(let i=0;i<5;i++){ctx.fillStyle=i%2?'#76b69a':'#80bea0';ctx.beginPath();ctx.ellipse(i*W/3-20,H*.23, W*.28,45,0,0,Math.PI*2);ctx.fill();}
+ // tile field
+ for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+  const px=ox+x*cell,py=oy+y*cell;
+  ctx.fillStyle=(x+y)%2?'#a6ce91':'#b2d99a';ctx.fillRect(px,py,cell,cell);
+  ctx.strokeStyle='#e3f0bd66';ctx.lineWidth=1;ctx.strokeRect(px,py,cell,cell);
+  if((x*7+y*11)%13===0){ctx.fillStyle='#77b77c';ctx.beginPath();ctx.arc(px+cell*.2,py+cell*.7,2,0,7);ctx.fill();}
+ }
+ // road across middle and small lane
+ ctx.fillStyle='#b9b7a5';ctx.fillRect(ox,oy+cell*3.45,cell*cols,cell*.75);
+ ctx.fillStyle='#e9e2c9';ctx.fillRect(ox,oy+cell*3.45,cell*cols,3);
+ ctx.fillRect(ox,oy+cell*4.17,cell*cols,3);
+ for(let x=0;x<cols;x+=1){ctx.fillStyle='#f5edcf';ctx.fillRect(ox+x*cell+cell*.35,oy+cell*3.79,cell*.3,2);}
+ // creek
+ ctx.fillStyle='#65b8c5';ctx.beginPath();ctx.moveTo(ox,oy+cell*6.25);ctx.quadraticCurveTo(ox+cell*2,oy+cell*5.6,ox+cell*4,oy+cell*6.2);ctx.quadraticCurveTo(ox+cell*6,oy+cell*6.8,ox+cell*8,oy+cell*6.15);ctx.lineTo(ox+cell*8,oy+cell*7);ctx.lineTo(ox,oy+cell*7);ctx.fill();
+ state.buildings.forEach(b=>paintBuilding(b));
+ // decorative trees
+ for(let i=0;i<6;i++){let x=(i*1.37+0.3)%cols,y=(i*2.1+0.4)%rows;if(!state.buildings.some(b=>b.x===Math.floor(x)&&b.y===Math.floor(y)))tree(ox+x*cell+cell/2,oy+y*cell+cell*.55,cell*.19);}
+}
+function tree(x,y,s){ctx.fillStyle='#76543b';ctx.fillRect(x-s*.12,y-s*.05,s*.24,s*.48);ctx.fillStyle='#26865c';ctx.beginPath();ctx.arc(x,y-s*.18,s*.48,0,7);ctx.fill();ctx.fillStyle='#54a96b';ctx.beginPath();ctx.arc(x-s*.13,y-s*.3,s*.25,0,7);ctx.fill();}
+function paintBuilding(b){
+ const d=defs[b.type],x=ox+b.x*cell,y=oy+b.y*cell,s=cell;
+ ctx.fillStyle='#173b3b33';ctx.beginPath();ctx.ellipse(x+s*.53,y+s*.78,s*.38,s*.13,0,0,7);ctx.fill();
+ if(b.type==='park'){tree(x+s*.5,y+s*.48,s*.78);ctx.fillStyle='#e7d6a0';ctx.fillRect(x+s*.12,y+s*.75,s*.76,s*.07);return;}
+ // foundation
+ ctx.fillStyle='#8d8777';rounded(x+s*.13,y+s*.51,s*.74,s*.32,5);ctx.fill();
+ ctx.fillStyle=b.type==='factory'?'#71838a':b.type==='shop'?'#f1c36e':b.type==='farm'?'#9cbd69':'#e7d5bd';
+ rounded(x+s*.2,y+s*.25,s*.6,s*.48,4);ctx.fill();
+ // roof
+ ctx.fillStyle=b.type==='shop'?'#cf6558':b.type==='factory'?'#607b86':b.type==='farm'?'#a27a48':'#b65d57';
+ ctx.beginPath();ctx.moveTo(x+s*.12,y+s*.3);ctx.lineTo(x+s*.5,y+s*.04);ctx.lineTo(x+s*.88,y+s*.3);ctx.closePath();ctx.fill();
+ // door and windows
+ ctx.fillStyle='#704b3d';rounded(x+s*.43,y+s*.49,s*.15,s*.24,3);ctx.fill();
+ ctx.fillStyle='#8dd8e2';ctx.fillRect(x+s*.27,y+s*.37,s*.12,s*.11);ctx.fillRect(x+s*.62,y+s*.37,s*.12,s*.11);
+ if(b.type==='factory'){ctx.fillStyle='#60717b';ctx.fillRect(x+s*.68,y+s*.02,s*.1,s*.28);ctx.fillStyle='#e8f2ed55';ctx.beginPath();ctx.arc(x+s*.72,y+s*.0,s*.11,0,7);ctx.fill();}
+ if(b.type==='shop'){ctx.fillStyle='#f7e7c6';ctx.fillRect(x+s*.19,y+s*.28,s*.62,s*.1);ctx.fillStyle='#d95e55';for(let k=0;k<4;k++)ctx.fillRect(x+s*(.2+k*.15),y+s*.28,s*.07,s*.1);}
+ ctx.fillStyle='#fff';ctx.font=`${Math.max(10,s*.22)}px Arial`;ctx.textAlign='center';ctx.fillText(d.emoji,x+s*.5,y+s*.91);
+}
+function pos(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
+canvas.addEventListener('pointerdown',e=>{if(!state.started)return;const p=pos(e),x=Math.floor((p.x-ox)/cell),y=Math.floor((p.y-oy)/cell);if(x<0||x>=cols||y<0||y>=rows)return;
+ const existing=state.buildings.find(b=>b.x===x&&b.y===y);if(existing){showBuilding(existing);return;}build(x,y);
+});
+function build(x,y){const d=defs[state.selected];if(state.coins<d.cost){toast('سکه کافی نداری!');return;}state.coins-=d.cost;state.buildings.push({x,y,type:state.selected});state.xp+=d.xp;checkLevel();update();draw();toast(d.name+' ساخته شد!');}
+function checkLevel(){let need=state.level*100;if(state.xp>=need){state.xp-=need;state.level++;state.coins+=100+state.level*20;toast('سطح جدید! جایزه سکه گرفتی ⭐');}}
+function update(){ $('coins').textContent=Math.floor(state.coins);$('pop').textContent=state.buildings.reduce((a,b)=>a+defs[b.type].pop,0);$('level').textContent=state.level;$('xpbar').style.width=Math.min(100,state.xp/(state.level*100)*100)+'%';}
+let toastTimer;function toast(t){$('toast').textContent=t;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),1900);}
+function panel(html){$('panelContent').innerHTML=html;$('panel').classList.add('open');}
+function showBuilding(b){const d=defs[b.type];panel(`<h2>${d.emoji} ${d.name}</h2><p>این ساختمان هر بار که درآمد را دریافت کنی، ${d.inc} سکه تولید می‌کند.</p><div class="modalgrid"><div class="card"><strong>👥 جمعیت</strong><span>${d.pop} نفر</span></div><div class="card"><strong>⭐ تجربه</strong><span>+${d.xp} امتیاز</span></div></div><button class="green" id="upgrade">ارتقای ساختمان · ${Math.floor(d.cost*.8)} 🪙</button><button id="remove">تخریب ساختمان</button>`);$('upgrade').onclick=()=>{let cost=Math.floor(d.cost*.8);if(state.coins<cost){toast('سکه کافی نیست');return;}state.coins-=cost;b.inc=Math.round(d.inc*1.65);b.pop+=Math.ceil(d.pop*.5);state.xp+=15;checkLevel();$('panel').classList.remove('open');update();draw();toast('ساختمان ارتقا یافت!');};$('remove').onclick=()=>{state.buildings=state.buildings.filter(v=>v!==b);state.coins+=Math.floor(d.cost*.35);$('panel').classList.remove('open');update();draw();toast('ساختمان تخریب شد');};}
+function collect(){let income=state.buildings.reduce((a,b)=>a+(b.inc||defs[b.type].inc),0);if(!income){toast('اول چند ساختمان بساز!');return;}state.coins+=income;state.xp+=Math.max(3,Math.floor(income/12));checkLevel();update();toast('+'+income+' سکه درآمد شهر 💰');}
+function tasks(){let n=state.buildings.length,pop=state.buildings.reduce((a,b)=>a+defs[b.type].pop,0);panel(`<h2>📋 مأموریت‌های شهر</h2><p>با انجام مأموریت‌ها شهر را توسعه بده و جایزه بگیر.</p><div class="card"><strong>${n>=3?'✅':'⬜'} ساخت ۳ ساختمان</strong><span>پیشرفت: ${Math.min(n,3)} از ۳ · جایزه ۱۲۰ سکه</span></div><div class="card" style="margin-top:8px"><strong>${pop>=15?'✅':'⬜'} جمعیت ۱۵ نفر</strong><span>پیشرفت: ${Math.min(pop,15)} از ۱۵ · جایزه ۱۵۰ سکه</span></div><div class="card" style="margin-top:8px"><strong>${state.buildings.some(b=>b.type==='farm')?'✅':'⬜'} ساخت مزرعه</strong><span>جایزه ۸۰ سکه</span></div><p>این مأموریت‌ها فعلاً راهنمای پیشرفت هستند؛ جایزه تکراری دریافت نمی‌شود.</p>`);}
+document.querySelectorAll('.tool').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.tool').forEach(x=>x.classList.remove('active'));btn.classList.add('active');state.selected=btn.dataset.type;$('hint').textContent='محل ساخت '+defs[state.selected].name+' را روی زمین انتخاب کن';}));
+$('play').onclick=()=>{$('start').style.display='none';state.started=true;};
+$('collect').onclick=collect;$('tasks').onclick=tasks;$('save').onclick=save;
+$('close').onclick=()=>$('panel').classList.remove('open');$('panel').addEventListener('click',e=>{if(e.target===$('panel'))$('panel').classList.remove('open');});
+$('reset').onclick=()=>{if(confirm('همه پیشرفت بازی پاک شود؟')){localStorage.removeItem('shahre-man-save');state={coins:500,xp:0,level:1,buildings:[],selected:'house',lastCollect:Date.now(),started:true};$('start').style.display='none';update();draw();toast('شهر از نو ساخته شد');}};
+load();update();resize();window.addEventListener('resize',resize);
+})();
+</script>
+</body></html>
